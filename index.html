@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dark & Light Mode Calculator</title>
+  <style>
+    /* 1. Theme Colors (CSS Variables) */
+    :root {
+      --bg-color: #f0f2f5;
+      --calc-bg: #ffffff;
+      --text-color: #222222;
+      --btn-bg: #f8f9fa;
+      --btn-hover: #e2e6ea;
+      --operator-color: #ff3c00;
+      --equal-bg: #ff9500;
+      --equal-text: #ffffff;
+      --shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Dark Mode Colors */
+    body.dark-mode {
+      --bg-color: #121212;
+      --calc-bg: #1e1e1e;
+      --text-color: #ffffff;
+      --btn-bg: #2c2c2c;
+      --btn-hover: #3a3a3a;
+      --operator-color: #ff3b0a;
+      --equal-bg: #ff9f0a;
+      --equal-text: #ffffff;
+      --shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    .calculator {
+      background-color: var(--calc-bg);
+      padding: 20px;
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      width: 320px;
+      transition: background-color 0.3s;
+    }
+
+    /* Theme Toggle Button */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .theme-btn {
+      background: var(--btn-bg);
+      color: var(--text-color);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .theme-btn:hover {
+      background: var(--btn-hover);
+    }
+
+    /* Display Screen */
+    #display {
+      width: 100%;
+      height: 70px;
+      background: transparent;
+      border: none;
+      color: var(--text-color);
+      font-size: 36px;
+      text-align: right;
+      padding: 10px;
+      margin-bottom: 15px;
+      outline: none;
+    }
+
+    /* Buttons Grid */
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    button.calc-btn {
+      height: 55px;
+      border: none;
+      border-radius: 14px;
+      background-color: var(--btn-bg);
+      color: var(--text-color);
+      font-size: 20px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    button.calc-btn:hover {
+      background-color: var(--btn-hover);
+    }
+
+    button.calc-btn:active {
+      transform: scale(0.95);
+    }
+
+    .operator {
+      color: var(--operator-color) !important;
+      font-weight: bold !important;
+    }
+
+    .equal {
+      background-color: var(--equal-bg) !important;
+      color: var(--equal-text) !important;
+      grid-column: span 2;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="calculator">
+    <div class="header">
+      <span style="font-weight: 600; font-size: 14px;">Calculator</span>
+      <button class="theme-btn" id="themeToggle" onclick="toggleTheme()">Dark Mode</button>
+    </div>
+
+    <input type="text" id="display" readonly placeholder="0">
+
+    <div class="buttons">
+      <button class="calc-btn operator" onclick="clearDisplay()">AC</button>
+      <button class="calc-btn operator" onclick="deleteLast()">DEL</button>
+      <button class="calc-btn operator" onclick="appendValue('%')">%</button>
+      <button class="calc-btn operator" onclick="appendValue('/')">÷</button>
+
+      <button class="calc-btn" onclick="appendValue('7')">7</button>
+      <button class="calc-btn" onclick="appendValue('8')">8</button>
+      <button class="calc-btn" onclick="appendValue('9')">9</button>
+      <button class="calc-btn operator" onclick="appendValue('*')">×</button>
+
+      <button class="calc-btn" onclick="appendValue('4')">4</button>
+      <button class="calc-btn" onclick="appendValue('5')">5</button>
+      <button class="calc-btn" onclick="appendValue('6')">6</button>
+      <button class="calc-btn operator" onclick="appendValue('-')">−</button>
+
+      <button class="calc-btn" onclick="appendValue('1')">1</button>
+      <button class="calc-btn" onclick="appendValue('2')">2</button>
+      <button class="calc-btn" onclick="appendValue('3')">3</button>
+      <button class="calc-btn operator" onclick="appendValue('+')">+</button>
+
+      <button class="calc-btn" onclick="appendValue('0')">0</button>
+      <button class="calc-btn" onclick="appendValue('.')">.</button>
+      <button class="calc-btn equal" onclick="calculate()">=</button>
+    </div>
+  </div>
+
+  <script>
+    const display = document.getElementById('display');
+    const themeToggle = document.getElementById('themeToggle');
+
+    // Screen par number ya operator add karne ke liye
+    function appendValue(val) {
+      display.value += val;
+    }
+
+    // Poori screen clear karne ke liye
+    function clearDisplay() {
+      display.value = '';
+    }
+
+    // Ek-ek digit delete karne ke liye
+    function deleteLast() {
+      display.value = display.value.slice(0, -1);
+    }
+
+    // Calculation karne ke liye
+    function calculate() {
+      try {
+        if (display.value === '') return;
+        display.value = eval(display.value);
+      } catch (error) {
+        display.value = 'Error';
+      }
+    }
+
+    // Dark aur Light mode switch karne ke liye
+    function toggleTheme() {
+      document.body.classList.toggle('dark-mode');
+      
+      if (document.body.classList.contains('dark-mode')) {
+        themeToggle.textContent = 'Light Mode';
+      } else {
+        themeToggle.textContent = 'Dark Mode';
+      }
+    }
+  </script>
+
+</body>
+</html>
